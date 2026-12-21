@@ -106,6 +106,26 @@ ramdisk. Record SHA-256 and MD5 for each tester build.
 - Stock `vendor_boot` `modules.load.recovery` has no `adsp_loader_dlkm.ko`.
   `OF_LOAD_ROM_MODULES := 1` with `TW_LOAD_VENDOR_MODULES := "adsp_loader_dlkm.ko"`
   loads it from the ROM's own `vendor_dlkm` (no modules in the image).
+- **No `vendor_dlkm/lib/modules` in the image, on purpose** (benz shipped 378
+  modules, about 100 MB). Keeps the ramdisk at 46 MB and the modules always
+  match the running kernel, which is the ROM's (an image copy can go stale
+  after an OTA or on another ROM). How it loads:
+  1. First-stage init loads `vendor_boot`'s recovery list (462 modules: touch,
+     display). No `vendor_dlkm` involved.
+  2. OrangeFox mounts the ROM's `vendor` and `vendor_dlkm` and loads what is
+     missing: only `adsp_loader_dlkm.ko`.
+  3. The ROM's `modules.dep` lists dependencies as `/vendor/lib/modules/...`;
+     libmodprobe uses absolute paths as they are, and on the ROM
+     `/vendor/lib/modules` is a link to `/vendor_dlkm/lib/modules`. All 18
+     dependencies are in the ROM's `vendor_dlkm`; five audio-DSP ones
+     (`spf_core_dlkm`, `gpr_dlkm`, `snd_event_dlkm`, `q6_notifier_dlkm`,
+     `q6_pdr_dlkm`) exist only there.
+  4. OrangeFox unmounts `vendor` and `vendor_dlkm` (so the recovery's own
+     `/vendor` is visible again), and only then sets `twrp.modules.loaded=true`
+     (`partitionmanager.cpp`, `OF_LOAD_ROM_MODULES` block).
+- Catch: if the ROM's `vendor_dlkm` can't be mounted, the ADSP doesn't start
+  and OTG won't work; the recovery still boots with touch and display.
+  Traced through the source and stock firmware only, not tested on hardware.
 - On `twrp.modules.loaded=true`: the modem partition stays mounted read-only
   at `/firmware_mnt`, the firmware path points at `/firmware_mnt/image`, then
   `boot_adsp` is written (benz v15, `ab877bc`).
