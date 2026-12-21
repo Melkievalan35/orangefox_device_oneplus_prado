@@ -78,7 +78,11 @@ BOARD_AVB_RECOVERY_ROLLBACK_INDEX_LOCATION := 1
 
 # Recovery
 TARGET_RECOVERY_DEVICE_DIRS := $(DEVICE_PATH)
-TARGET_OTA_ASSERT_DEVICE := OP6505L1,prado
+# Every name the phone and its ROM zips use (stock build.prop: ro.product.device
+# OP6505L1, model CPH2805, name CPH2805IN). Also in TARGET_DEVICE_ALT and
+# FOX_TARGET_DEVICES (vendorsetup.sh). Only the India firmware was checked:
+# add other regions' model names if their zips fail the device check.
+TARGET_OTA_ASSERT_DEVICE := prado,CPH2805,CPH2805IN,OP6505L1
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/recovery.fstab
 TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
 TARGET_RECOVERY_QCOM_RTC_FIX := true
@@ -93,6 +97,23 @@ PLATFORM_VERSION := 99.87.36
 PLATFORM_VERSION_LAST_STABLE := $(PLATFORM_VERSION)
 PLATFORM_SECURITY_PATCH := 2099-12-31
 VENDOR_SECURITY_PATCH := $(PLATFORM_SECURITY_PATCH)
+BOOT_SECURITY_PATCH := $(PLATFORM_SECURITY_PATCH)
+# These are only fallbacks: at runtime prepdecrypt and qseecomd-wrapper.sh set
+# the ROM's real values (system, my_manifest) before keymint-qti starts.
+# Same as the benz build verified on hardware (v13).
+# KeyMint only: prado's vendor declares no HIDL keymaster, so without this
+# OrangeFox falls back to '4.x' and tries keymaster services that don't exist.
+OF_DEFAULT_KEYMASTER_VERSION := keymint
+TW_FORCE_KEYMASTER_VER := true
+TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop
+
+# Kernel modules: first-stage init already loads the ROM's vendor_boot
+# modules.load.recovery (462 modules, touch included). It lacks
+# adsp_loader_dlkm.ko, so /sys/kernel/boot_adsp never appears and the ADSP
+# (USB-C role switch, OTG) can't start. OrangeFox loads it from the ROM's own
+# vendor_dlkm, then sets twrp.modules.loaded (init.recovery.qcom.rc).
+TW_LOAD_VENDOR_MODULES := "adsp_loader_dlkm.ko"
+OF_LOAD_ROM_MODULES := 1
 
 # Libraries the stock QTI decryption and boot-control blobs need that the
 # recovery does not ship by default (checked with readelf against the ramdisk).
@@ -117,6 +138,9 @@ TW_BRIGHTNESS_PATH := "/sys/class/backlight/panel0-backlight/brightness"
 # default level (oplus,dsi-brightness-default-level = 0x666) instead of max.
 TW_DEFAULT_BRIGHTNESS := 1638
 TW_EXCLUDE_APEX := true
+# USB is set up through configfs in recovery/root/init.recovery.usb.rc
+TW_EXCLUDE_DEFAULT_USB_INIT := true
+TW_USE_TOOLBOX := true
 TW_EXTRA_LANGUAGES := true
 TW_INCLUDE_NTFS_3G := true
 TW_INCLUDE_RESETPROP := true

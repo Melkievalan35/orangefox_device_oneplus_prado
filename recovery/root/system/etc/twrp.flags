@@ -14,4 +14,7 @@
 # Modem firmware is only mounted read-only, for decryption. Never backed up or flashed.
 /firmware       vfat    /dev/block/bootdevice/by-name/modem             flags=slotselect;display="Firmware";mounttodecrypt;fsflags="ro,shortname=lower,uid=1000,gid=1000,dmask=227,fmask=337,context=u:object_r:firmware_file:s0"
 /persist        ext4    /dev/block/bootdevice/by-name/persist           flags=display="Persist";fsflags=ro
-/usb_otg        vfat    /dev/block/sdg1         /dev/block/sdg          flags=fsflags=utf8;display="USB Storage";storage;removable
+/usb_otg        vfat    /dev/block/sdg1         /dev/block/sdg          flags=fsflags=utf8;display="USB Storage";storage;wipeingui;removable
+# MicroSD (stock vendor fstab: 8804000.sdhci). Hotplug entry, as in the benz tree;
+# on benz the card is not detected yet (card-detect interrupt never fires).
+/external_sd    vfat    /devices/platform/soc/8804000.sdhci/mmc_host*       flags=fsflags=utf8;display="MicroSD";storage;wipeingui;removable

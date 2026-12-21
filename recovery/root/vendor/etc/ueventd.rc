@@ -1,0 +1,9 @@
+# Device nodes the QTI decryption stack needs, as in stock vendor/etc/ueventd.rc.
+/dev/smcinvoke                 0660   system     drmrpc
+/dev/qseecom                   0660   system     drmrpc
+# UFS RPMB node: qseecomd's RPMB listener runs as system and must open it, or
+# KeyMint cannot write RPMB during upgrade_key (benz: rpmb_ufs errno 13).
+/dev/0:0:0:49476               0600   system     system
+# ADSP firmware: the modem partition stays mounted at /firmware_mnt
+# (init.recovery.qcom.rc), as stock does at /vendor/firmware_mnt.
+firmware_directories /firmware_mnt/image/

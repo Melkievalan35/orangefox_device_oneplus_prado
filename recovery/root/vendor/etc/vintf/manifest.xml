@@ -1,0 +1,8 @@
+<!--
+    Device VINTF manifest for OrangeFox recovery (OnePlus Nord CE6 / prado).
+    Android reads the fragments in vendor/etc/vintf/manifest/ (KeyMint,
+    gatekeeper, QSEECom, health) only when this file exists. target-level
+    matches stock vendor/etc/vintf/manifest_volcano.xml.
+-->
+<manifest version="7.0" type="device" target-level="8">
+</manifest>

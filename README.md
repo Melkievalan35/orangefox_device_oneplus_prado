@@ -51,6 +51,10 @@ phone through anti-rollback.
 
 ## Status
 
+See `HANDOFF.md` for every fix, where it came from, the build hashes and the
+test plan (`tools/diag.sh`).
+
+
 Builds and matches the stock recovery layout. **Not yet tested on a phone.**
 Unverified on hardware: touch, display, decryption, battery reading, USB
 (ADB/MTP), slot switching, status-bar layout around the camera cutout.

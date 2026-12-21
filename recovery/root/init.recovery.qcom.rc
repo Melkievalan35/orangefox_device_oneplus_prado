@@ -1,26 +1,49 @@
-# OnePlus Nord CE6 (prado) recovery init
-# USB and touch setup follow the stock CPH2805 recovery ramdisk.
+# OnePlus Nord CE6 (prado) recovery init.
+# USB is set up in init.recovery.usb.rc (TW_EXCLUDE_DEFAULT_USB_INIT).
+# Fixes marked "benz" come from the OnePlus Nord CE 4 port (same OrangeFox
+# source revision) and were verified on that phone's hardware.
 
 import /init.recovery.qcom_decrypt.rc
 
-on init
-    # USB: this kernel only has configfs gadgets (stock recovery does the same)
-    setprop sys.usb.configfs 1
+on early-init
+    # mkbootfs gives /sbin files 0644; without this the OrangeFox scripts and
+    # tools can't run and the recovery hangs on the splash (benz v2).
+    chmod 0755 /sbin/bash
+    chmod 0755 /sbin/foxstart.sh
+    chmod 0755 /sbin/magiskboot
+    chmod 0755 /sbin/gnused
+    chmod 0755 /sbin/gnutar
+    chmod 0755 /sbin/decrypt
+    chmod 0755 /system/bin/qseecomd-wrapper.sh
 
-on property:ro.boot.usbcontroller=*
-    setprop sys.usb.controller ${ro.boot.usbcontroller}
-    wait /sys/bus/platform/devices/${ro.boot.usb.dwc3_msm:-a600000.ssusb}/mode
-    write /sys/bus/platform/devices/${ro.boot.usb.dwc3_msm:-a600000.ssusb}/mode peripheral
-    wait /sys/class/udc/${ro.boot.usbcontroller} 1
+on init
+    setprop prepdecrypt.loglevel 2
+    # prepdecrypt reads the ROM's release and patch levels from system/vendor
+    # (read-only) before crypto.ready=1; qseecomd-wrapper.sh then applies the
+    # my_manifest values (benz v7, v12).
+    setprop prepdecrypt.setpatch true
 
 on fs
     wait /dev/block/platform/soc/${ro.boot.bootdevice}
     symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
+    mkdir /mnt/vendor 0755 root root
+    symlink /persist /mnt/vendor/persist
+    # QTI TEE nodes: qseecomd drops to uid system (benz v6)
+    chmod 0660 /dev/smcinvoke
+    chown system drmrpc /dev/smcinvoke
+    chmod 0660 /dev/dma_heap/qcom,qseecom
+    chown system drmrpc /dev/dma_heap/qcom,qseecom
+    chmod 0660 /dev/dma_heap/qcom,qseecom-ta
+    chown system drmrpc /dev/dma_heap/qcom,qseecom-ta
     write /proc/sys/kernel/firmware_config/force_sysfs_fallback 1
+    # A/B slot control: stock Qualcomm boot HAL (writes the GPT slot flags ABL reads)
     start vendor.boot-qti
 
 on boot
     setprop sys.usb.config adb
+    # fastbootd waits for the health HAL that the VINTF manifest declares;
+    # without it fastbootd never sets up USB (benz v14).
+    start health-hal-2-1
 
     # Touch: Synaptics S3910 with host-based processing (HBP). Needs the
     # touch HAL and touchDaemon running, with the panel files in
@@ -44,7 +67,31 @@ on boot
     start vendor.touch-aidl-2
     start touchDaemon
 
-# QSEECom AIDL service, needed by keymint on this platform
+on property:twrp.modules.loaded=true
+    # ADSP (USB-C role switching, pmic_glink, charging). adsp_loader_dlkm.ko is
+    # loaded from the ROM's vendor_dlkm (TW_LOAD_VENDOR_MODULES), because the
+    # stock recovery module list doesn't have it. The ADSP reads its firmware
+    # from the modem partition after this write returns and again on restarts,
+    # so the partition stays mounted (benz v15, ab877bc). /firmware is not
+    # used: OrangeFox mounts and unmounts it around decryption.
+    mkdir /firmware_mnt 0755 root root
+    mount vfat /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /firmware_mnt ro
+    write /sys/module/firmware_class/parameters/path /firmware_mnt/image
+    write /sys/kernel/boot_adsp/boot 1
+
+# qseecomd through a wrapper: my_manifest version props and RPMB node owner
+# (benz v10, v12). Replaces the twrp-common service of the same name.
+service qseecomd /system/bin/qseecomd-wrapper.sh
+    override
+    user root
+    group root drmrpc
+    setenv PATH /vendor/bin:/system/bin
+    setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib:/system/lib64:/system/lib:/sbin
+    disabled
+    oneshot
+    seclabel u:r:recovery:s0
+
+# QSEECom AIDL service
 on property:init.svc.qseecomd=running
     start qseecom-service
 
