@@ -3,6 +3,13 @@
 Built with OrangeFox `fox_16.0` (https://gitlab.com/OrangeFox/Manifest.git).
 Blobs and values come from stock `CPH2805_17.0.0.101(EX01)`.
 
+## Download
+
+Latest build: [ofox-prado-R12.0 test build 1](https://github.com/Melkievalan35/orangefox_device_oneplus_prado/releases/tag/ofox-prado-R12.0-test1)
+(pre-release, **not yet tested on a phone**). It has `recovery.img`, the
+flashable zip, checksums, flashing steps and `diag.sh` for reporting problems.
+All releases: https://github.com/Melkievalan35/orangefox_device_oneplus_prado/releases
+
 ## Build
 
 ```bash
@@ -53,7 +60,6 @@ phone through anti-rollback.
 
 See `HANDOFF.md` for every fix, where it came from, the build hashes and the
 test plan (`tools/diag.sh`).
-
 
 Builds and matches the stock recovery layout. **Not yet tested on a phone.**
 Unverified on hardware: touch, display, decryption, battery reading, USB
