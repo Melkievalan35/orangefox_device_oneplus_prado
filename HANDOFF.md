@@ -120,9 +120,15 @@ ramdisk. Record SHA-256 and MD5 for each tester build.
 
 ## 4. Builds
 
-| Build | Date | Image SHA-256 / MD5 | Zip SHA-256 / MD5 | Hardware |
-|---|---|---|---|---|
-| benz playbook fixes (clean build) | 2026-12-21 | `ea452d5ae1f40b9970a5e21ae114db2acb7c47cd8fbff39dfc859e5bba21f27a` / `bb39e3ba1fd7e787e30ed6e68cde17fc` | `19049a4940fad8644ad275d4fe3bb55f76641172fe38f86a784b6da996e6ac79` / `92b33ae9c333832b24d26e3133085610` | not tested |
+| Build | Date | Commit | Release | Image SHA-256 / MD5 | Zip SHA-256 / MD5 | Hardware |
+|---|---|---|---|---|---|---|
+| test build 1: benz playbook fixes (clean build) | 2026-12-21 | `c646a3d` | [ofox-prado-R12.0-test1](https://github.com/Melkievalan35/orangefox_device_oneplus_prado/releases/tag/ofox-prado-R12.0-test1) (pre-release) | `ea452d5ae1f40b9970a5e21ae114db2acb7c47cd8fbff39dfc859e5bba21f27a` / `bb39e3ba1fd7e787e30ed6e68cde17fc` | `19049a4940fad8644ad275d4fe3bb55f76641172fe38f86a784b6da996e6ac79` / `92b33ae9c333832b24d26e3133085610` | not tested |
+
+The release has `recovery.img` (this image), the zip as
+`OrangeFox-R12.0-Unofficial-prado-test1.zip` (same file, renamed) and
+`tools/diag.sh`. Its tag points at the commit the image was built from. When
+a tester confirms what works, update the release notes and mark it a normal
+release.
 
 Checks on this build: header v4, kernel_size 0, 104857600 bytes, AVB
 SHA256_RSA4096 rollback index 1; image in the zip identical; all 26 added
