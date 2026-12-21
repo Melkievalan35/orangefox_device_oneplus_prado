@@ -1,0 +1,31 @@
+# OnePlus Nord CE6 (prado) recovery init
+
+import /init.recovery.qcom_decrypt.rc
+
+on fs
+    wait /dev/block/platform/soc/${ro.boot.bootdevice}
+    symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
+    write /proc/sys/kernel/firmware_config/force_sysfs_fallback 1
+    start vendor.boot-qti
+
+on boot
+    setprop sys.usb.config adb
+
+# QSEECom AIDL service, needed by keymint on this platform
+on property:init.svc.qseecomd=running
+    start qseecom-service
+
+service qseecom-service /system/bin/vendor.qti.hardware.qseecom@1.0-service
+    user root
+    group root
+    setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib64/hw:/system/lib64
+    disabled
+    seclabel u:r:recovery:s0
+
+# A/B slot control: stock recovery boot HAL (AIDL)
+service vendor.boot-qti /system/bin/hw/android.hardware.boot-service.qti.recovery
+    user root
+    group root
+    disabled
+    seclabel u:r:recovery:s0
+    interface aidl android.hardware.boot.IBootControl/default
