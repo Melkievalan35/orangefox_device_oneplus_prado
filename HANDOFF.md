@@ -13,6 +13,16 @@ a fix that was verified on that phone's hardware.
 - **Stock firmware used for every blob and value:** `CPH2805_17.0.0.101(EX01)`
   (ColorOS 17, India; SHA-256 of the OTA zip
   `69b0854314713828b7cdb04e7a7087c18df8447bd98ea2af662556d965b0a260`).
+- **Stock images backup:** private repo
+  https://github.com/Melkievalan35/prado_stock_images, release
+  `stock-CPH2805-17.0.0.101-EX01`: the 16 images recovery work needs
+  (recovery, boot, init_boot, vendor_boot, dtbo, vbmeta x3, vendor, odm,
+  vendor_dlkm, system_dlkm, system, system_ext, my_manifest, my_region),
+  byte-identical to the payload dump, with `SHA256SUMS`. No bootloader or
+  modem firmware. Fetch with
+  `gh release download stock-CPH2805-17.0.0.101-EX01 -R Melkievalan35/prado_stock_images`,
+  then extract with `fsck.erofs --extract=<dir>` / `unpack_bootimg`. The
+  full OTA zip is not on GitHub; keep your own copy.
 - **Region:** India only. Stock markers: `ro.product.name=CPH2805IN`,
   `ro.vendor.oplus.regionmark=IN`, `ro.oplus.image.my_region.type=IN_all`;
   security patch 2026-11-01 everywhere (system, vendor, my_manifest, boot
