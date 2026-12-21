@@ -24,6 +24,23 @@ Output: `out/target/product/prado/OrangeFox-*-prado.img` (and `.zip`).
   `device/qcom/twrp-common` with stock vendor `qseecomd`, QTI keymint,
   gatekeeper and the QSEECom AIDL service in `recovery/root`.
 * A/B slot control uses the stock recovery AIDL boot HAL.
+* Touch is a Synaptics S3910 with host-based processing: the kernel driver
+  alone is not enough. As in stock recovery, the touch HAL
+  (`vendor-oplus-hardware-touch-V2-hbp5-service`) and `touchDaemon` run in
+  recovery, with the panel files from `/odm/firmware/tp/prado` copied to
+  `/vendor/firmware/tp/prado`.
+* USB uses configfs gadgets with the dwc3 controller set to peripheral mode,
+  like stock recovery.
+* Brightness starts at the stock panel default (1638 of 4094) rather than max.
+
+## Checks done on each build
+
+Every added stock binary and the touch processing libraries were checked with
+`readelf` against the built ramdisk: all their libraries are present and every
+symbol they import is defined. The extra libraries this needed
+(`libdmabufheap`, `libion`, `android.hardware.common-V2-ndk`) are built from
+source; `libqtigatekeeper.so` is also placed in `/vendor/lib64` because the
+decrypt services' library path does not include `/vendor/lib64/hw`.
 
 ## Anti-rollback
 
@@ -35,5 +52,5 @@ phone through anti-rollback.
 ## Status
 
 Builds and matches the stock recovery layout. **Not yet tested on a phone.**
-Unverified on hardware: touch, display, decryption, battery reading, slot
-switching, status-bar layout around the camera cutout.
+Unverified on hardware: touch, display, decryption, battery reading, USB
+(ADB/MTP), slot switching, status-bar layout around the camera cutout.

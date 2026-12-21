@@ -1,6 +1,17 @@
 # OnePlus Nord CE6 (prado) recovery init
+# USB and touch setup follow the stock CPH2805 recovery ramdisk.
 
 import /init.recovery.qcom_decrypt.rc
+
+on init
+    # USB: this kernel only has configfs gadgets (stock recovery does the same)
+    setprop sys.usb.configfs 1
+
+on property:ro.boot.usbcontroller=*
+    setprop sys.usb.controller ${ro.boot.usbcontroller}
+    wait /sys/bus/platform/devices/${ro.boot.usb.dwc3_msm:-a600000.ssusb}/mode
+    write /sys/bus/platform/devices/${ro.boot.usb.dwc3_msm:-a600000.ssusb}/mode peripheral
+    wait /sys/class/udc/${ro.boot.usbcontroller} 1
 
 on fs
     wait /dev/block/platform/soc/${ro.boot.bootdevice}
@@ -10,6 +21,28 @@ on fs
 
 on boot
     setprop sys.usb.config adb
+
+    # Touch: Synaptics S3910 with host-based processing (HBP). Needs the
+    # touch HAL and touchDaemon running, with the panel files in
+    # /vendor/firmware/tp/prado (copied from /odm/firmware/tp/prado).
+    chown system system /dev/tcm_hbp0
+    chmod 0777 /dev/tcm_hbp0
+    chown system system /dev/hbp_core
+    chown system system /dev/hbp0
+    chown system system /dev/hbp1
+    chmod 660 /dev/hbp_core
+    chmod 660 /dev/hbp0
+    chmod 660 /dev/hbp1
+    mkdir /data/vendor 0771 system system
+    mkdir /data/vendor/touchconfig 0771 system system
+    mkdir /data/vendor/touch 0771 system system
+    mkdir /data/vendor/touch/log 0771 system system
+    mkdir /data/vendor/touch/test 0771 system system
+    mkdir /data/vendor/touch/record 0771 system system
+    mkdir /data/vendor/touch/simulate 0771 system system
+    mkdir /data/vendor/touch/upload 0771 system system
+    start vendor.touch-aidl-2
+    start touchDaemon
 
 # QSEECom AIDL service, needed by keymint on this platform
 on property:init.svc.qseecomd=running
@@ -29,3 +62,19 @@ service vendor.boot-qti /system/bin/hw/android.hardware.boot-service.qti.recover
     disabled
     seclabel u:r:recovery:s0
     interface aidl android.hardware.boot.IBootControl/default
+
+# Touch HAL (from /odm/bin/hw, as stock recovery copies it)
+service vendor.touch-aidl-2 /system/bin/hw/vendor-oplus-hardware-touch-V2-hbp5-service
+    user root
+    group root system readproc
+    capabilities SYS_NICE
+    disabled
+    seclabel u:r:recovery:s0
+    interface aidl vendor.oplus.hardware.touch.IOplusTouch/default
+
+# Touch daemon (stock recovery build)
+service touchDaemon /system/bin/touchDaemon
+    user root
+    group system input root
+    disabled
+    seclabel u:r:recovery:s0

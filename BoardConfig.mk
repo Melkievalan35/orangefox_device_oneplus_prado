@@ -94,6 +94,17 @@ PLATFORM_VERSION_LAST_STABLE := $(PLATFORM_VERSION)
 PLATFORM_SECURITY_PATCH := 2099-12-31
 VENDOR_SECURITY_PATCH := $(PLATFORM_SECURITY_PATCH)
 
+# Libraries the stock QTI decryption and boot-control blobs need that the
+# recovery does not ship by default (checked with readelf against the ramdisk).
+TARGET_RECOVERY_DEVICE_MODULES += \
+    android.hardware.common-V2-ndk \
+    libdmabufheap \
+    libion
+RECOVERY_LIBRARY_SOURCE_FILES += \
+    $(TARGET_OUT_SHARED_LIBRARIES)/android.hardware.common-V2-ndk.so \
+    $(TARGET_OUT_SHARED_LIBRARIES)/libdmabufheap.so \
+    $(TARGET_OUT_SHARED_LIBRARIES)/libion.so
+
 # Build workarounds (as in the OrangeFox reference trees)
 BUILD_BROKEN_DUP_RULES := true
 BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
@@ -102,6 +113,9 @@ BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
 TW_THEME := portrait_hdpi
 TW_FRAMERATE := 60
 TW_BRIGHTNESS_PATH := "/sys/class/backlight/panel0-backlight/brightness"
+# Max is read from max_brightness (panel: 4094). Start at the stock panel
+# default level (oplus,dsi-brightness-default-level = 0x666) instead of max.
+TW_DEFAULT_BRIGHTNESS := 1638
 TW_EXCLUDE_APEX := true
 TW_EXTRA_LANGUAGES := true
 TW_INCLUDE_NTFS_3G := true
