@@ -13,6 +13,14 @@ a fix that was verified on that phone's hardware.
 - **Stock firmware used for every blob and value:** `CPH2805_17.0.0.101(EX01)`
   (ColorOS 17, India; SHA-256 of the OTA zip
   `69b0854314713828b7cdb04e7a7087c18df8447bd98ea2af662556d965b0a260`).
+- **Region:** India only. Stock markers: `ro.product.name=CPH2805IN`,
+  `ro.vendor.oplus.regionmark=IN`, `ro.oplus.image.my_region.type=IN_all`;
+  security patch 2026-11-01 everywhere (system, vendor, my_manifest, boot
+  headers). `EX01` is the build series, not a region. Global / EU builds were
+  never checked: they likely share the hardware but have another product name
+  (e.g. `CPH2805EEA`). If their ROM zips fail the device check, add that model
+  name to `TARGET_OTA_ASSERT_DEVICE` (BoardConfig.mk) and `TARGET_DEVICE_ALT`
+  (vendorsetup.sh). The release notes ask testers to report their region.
 - **Recovery partition:** `recovery_a` / `recovery_b`, 104857600 bytes, boot
   header v4, ramdisk only (kernel_size 0), lz4 legacy ramdisk, AVB chained at
   location 1 with rollback index 1 (never lower it).
