@@ -7,7 +7,7 @@ index ed46fd2..d482708 100755
  THIS_SCRIPT=$(basename $0)
  
 +# per-user host temp folder: fixed /tmp paths clash between users on shared build servers
-+FOX_HOST_TMP="${FOX_HOST_TMP:-/tmp/fox-$(id -u)}"
++FOX_HOST_TMP="${FOX_HOST_TMP:-/tmp/fox-build}"
 +mkdir -p "$FOX_HOST_TMP"
 +
  # environment/build-var imports
