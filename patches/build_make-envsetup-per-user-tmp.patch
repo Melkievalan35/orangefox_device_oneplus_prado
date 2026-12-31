@@ -9,8 +9,8 @@ index 636b01b..ec19487 100644
 -    	mkdir -p /tmp/$DEVICE
 -    	export > /tmp/$DEVICE/fox_env.sh
 +    	# per-user folder; must match FOX_HOST_TMP in vendor/recovery/OrangeFox_A16.sh
-+    	mkdir -p "${FOX_HOST_TMP:-/tmp/fox-$(id -u)}/$DEVICE"
-+    	export > "${FOX_HOST_TMP:-/tmp/fox-$(id -u)}/$DEVICE/fox_env.sh"
++    	mkdir -p "${FOX_HOST_TMP:-/tmp/fox-build}/$DEVICE"
++    	export > "${FOX_HOST_TMP:-/tmp/fox-build}/$DEVICE/fox_env.sh"
      fi
      # Darth9
  }

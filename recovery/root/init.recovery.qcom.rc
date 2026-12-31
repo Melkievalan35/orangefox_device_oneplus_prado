@@ -27,7 +27,8 @@ on fs
     wait /dev/block/platform/soc/${ro.boot.bootdevice}
     symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
     mkdir /mnt/vendor 0755 root root
-    symlink /persist /mnt/vendor/persist
+    mkdir /mnt/vendor/persist 0771 system system
+    mount ext4 /dev/block/bootdevice/by-name/persist /mnt/vendor/persist noatime nosuid nodev barrier=1
     # QTI TEE nodes: qseecomd drops to uid system (benz v6)
     chmod 0660 /dev/smcinvoke
     chown system drmrpc /dev/smcinvoke
@@ -125,3 +126,12 @@ service touchDaemon /system/bin/touchDaemon
     group system input root
     disabled
     seclabel u:r:recovery:s0
+
+service touch-restart /system/bin/sh -c "sleep 8; stop touchDaemon; stop vendor.touch-aidl-2; sleep 1; start vendor.touch-aidl-2; sleep 3; start touchDaemon"
+    user root
+    seclabel u:r:recovery:s0
+    oneshot
+    disabled
+
+on property:twrp.modules.loaded=true
+    start touch-restart
