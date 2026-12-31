@@ -13,7 +13,7 @@ if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
     export FOX_ENABLE_APP_MANAGER=1
     export OF_MAINTAINER="Melkievalan35"
     # Names ROM zips may check for (also TARGET_OTA_ASSERT_DEVICE in BoardConfig.mk)
-    export TARGET_DEVICE_ALT="prado,CPH2805,CPH2805IN,OP6505L1"
+    export TARGET_DEVICE_ALT="prado,CPH2805,CPH2805IN,CPH2807,OP6505L1"
     export FOX_TARGET_DEVICES="$TARGET_DEVICE_ALT"
 
     # -----------------------------------------------------------------------
